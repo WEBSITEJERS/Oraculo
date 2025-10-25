@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oráculo de Sí o No</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        #question-screen {
+            display: block;
+        }
+        
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .response-container {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .response {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .custom-response {
+            font-size: 1.5rem;
+            font-style: italic;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .question-display {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .crystal-ball {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #fff, #aaa, #333);
+            border-radius: 50%;
+            margin: 20px auto;
+            box-shadow: 
+                inset 0 0 50px rgba(0, 0, 0, 0.8),
+                0 0 30px rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .crystal-ball::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 20%;
+            width: 60%;
+            height: 60%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(5px);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .rules {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .rules h3 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .rules ul {
+            padding-left: 20px;
+        }
+        
+        .rules li {
+            margin: 8px 0;
+        }
+        
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            z-index: 100;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .crystal-ball {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .watermark {
+                font-size: 1rem;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Marca de agua -->
+    <div class="watermark">JERS</div>
+    
+    <div class="container">
+        <h1>Oráculo Patentado</h1>
+        <p class="subtitle">Haz tu pregunta y recibe una respuesta del Poder del Universo</p>
+        
+        <!-- Pantalla de pregunta -->
+        <div id="question-screen" class="screen active">
+            <div class="crystal-ball"></div>
+            <p>Escribe tu pregunta y el oráculo te responderá:</p>
+            <input type="text" id="question-input" class="question-input" placeholder="Escribe tu pregunta aquí...">
+            <div id="error-message" class="error-message"></div>
+            <button id="ask-btn" class="btn">Consultar al Oráculo</button>
+        </div>
+        
+        <!-- Pantalla de respuesta -->
+        <div id="response-screen" class="screen">
+            <div class="crystal-ball"></div>
+            <p class="question-display" id="question-display"></p>
+            <div class="response-container">
+                <div id="response" class="response"></div>
+                <div id="custom-response" class="custom-response"></div>
+            </div>
+            <button id="back-btn" class="btn">Hacer otra pregunta</button>
+        </div>
+        
+        <!-- Reglas del oráculo -->
+        <div class="rules">
+            <h3>Reglas del Oráculo</h3>
+            <ul>
+                <li>Todas las preguntas deben terminar con un signo de interrogación (?) </li>
+                
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const questionScreen = document.getElementById('question-screen');
+        const responseScreen = document.getElementById('response-screen');
+        const questionInput = document.getElementById('question-input');
+        const askBtn = document.getElementById('ask-btn');
+        const backBtn = document.getElementById('back-btn');
+        const questionDisplay = document.getElementById('question-display');
+        const responseElement = document.getElementById('response');
+        const customResponseElement = document.getElementById('custom-response');
+        const errorMessage = document.getElementById('error-message');
+        
+        // Respuestas posibles para preguntas de sí/no
+        const yesNoAnswers = [
+            "Sí",
+            "No",
+            "Definitivamente sí",
+            "Definitivamente no",
+            "Es probable",
+            "Es improbable",
+            "Tal vez",
+            "No estoy seguro",
+            "Pregunta de nuevo más tarde",
+            "Las señales indican que sí",
+            "Las señales indican que no",
+            "Concéntrate y pregunta otra vez",
+            "Preguntale a Jesus",
+            "746520616D6F2070726F6661206B61726C61",
+            "No es obvio? "
+        ];
+        
+        // Respuestas fijas para preguntas específicas (NO modificables desde la página)
+        const fixedResponses = {
+            "¿El sol saldrá mañana?": "Sí, definitivamente",
+            "¿Es el agua mojada?": "Por supuesto que sí",
+            "¿2+2 es igual a 4?": "Absolutamente sí",
+            "¿Los pingüinos pueden volar?": "No, definitivamente no",
+            "¿La tierra es plana?": "No, es redonda",
+            "¿Me amas?": "El oráculo no responde preguntas personales pero si",
+            "¿Qué es la vida?": "Esa es una pregunta filosófica, no de sí/no",
+            "¿A Jesus le gusta Liliana?": "No bro ya deja de preguntar eso",
+            "A Jesus le gusta Liliana?": "No bro ya deja de preguntar eso",
+            "a Jesus le gusta Liliana?": "No bro ya deja de preguntar eso",
+            " a jesus le gusta Liliana?": "No bro ya deja de preguntar eso",
+            "a jesus le gusta liliana?": "No bro ya deja de preguntar eso",
+            "¿A el chaquetas de Jesus le gusta Liliana?": "No bro ya deja de preguntar eso",
+            "Cuantas chaquetas se hace jesus al día?": "Ninguna",
+            "¿Cuantas chaquetas se hace Jesus al día?": "Ninguna"
+        };
+        
+        // Función para obtener una respuesta aleatoria
+        function getRandomAnswer() {
+            const randomIndex = Math.floor(Math.random() * yesNoAnswers.length);
+            return yesNoAnswers[randomIndex];
+        }
+        
+        // Función para verificar si la pregunta tiene signo de interrogación
+        function hasQuestionMark(question) {
+            return question.includes('?') || question.includes('¿');
+        }
+        
+        // Función para verificar si la pregunta contiene "Jesús" y "Yeyetzi"
+        function hasJesusAndYeyetzi(question) {
+            const lowerQuestion = question.toLowerCase();
+            return lowerQuestion.includes('jesús') && lowerQuestion.includes('yeyetzi');
+        }
+        
+        // Función para verificar si la pregunta contiene "examen"
+        function hasExamen(question) {
+            const lowerQuestion = question.toLowerCase();
+            return lowerQuestion.includes('examen');
+        }
+        
+        // Función para obtener respuesta basada en las reglas
+        function getAnswer(question) {
+            // Primero verificamos si contiene "examen"
+            if (hasExamen(question)) {
+                return { type: 'fixed', answer: 'Indeterminado' };
+            }
+            
+            // Luego verificamos si contiene "Jesús" y "Yeyetzi"
+            if (hasJesusAndYeyetzi(question)) {
+                return { type: 'fixed', answer: 'Sí' };
+            }
+            
+            // Luego verificamos si es una pregunta con respuesta fija
+            for (const [fixedQuestion, answer] of Object.entries(fixedResponses)) {
+                if (question.toLowerCase().includes(fixedQuestion.toLowerCase().replace('¿', '').replace('?', ''))) {
+                    return { type: 'fixed', answer: answer };
+                }
+            }
+            
+            // Si no, damos una respuesta aleatoria
+            return { type: 'random', answer: getRandomAnswer() };
+        }
+        
+        // Evento para hacer una pregunta
+        askBtn.addEventListener('click', function() {
+            const question = questionInput.value.trim();
+            errorMessage.textContent = '';
+            
+            if (question === '') {
+                errorMessage.textContent = 'Por favor, escribe una pregunta.';
+                return;
+            }
+            
+            // Verificar que tenga signo de interrogación
+            if (!hasQuestionMark(question)) {
+                errorMessage.textContent = 'La pregunta debe contener al menos un signo de interrogación (?)';
+                return;
+            }
+            
+            // Mostrar la pregunta en la pantalla de respuesta
+            questionDisplay.textContent = `"${question}"`;
+            
+            // Obtener la respuesta
+            const answerData = getAnswer(question);
+            
+            // Mostrar la respuesta
+            if (answerData.type === 'fixed') {
+                responseElement.textContent = answerData.answer;
+                customResponseElement.textContent = "";
+            } else {
+                responseElement.textContent = answerData.answer;
+                customResponseElement.textContent = "";
+            }
+            
+            // Cambiar a la pantalla de respuesta
+            questionScreen.classList.remove('active');
+            responseScreen.classList.add('active');
+            
+            // Añadir efecto de animación
+            responseElement.classList.add('pulse');
+            setTimeout(() => {
+                responseElement.classList.remove('pulse');
+            }, 500);
+        });
+        
+        // Evento para volver a la pantalla de pregunta
+        backBtn.addEventListener('click', function() {
+            // Cambiar a la pantalla de pregunta
+            responseScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            
+            // Limpiar el campo de pregunta
+            questionInput.value = '';
+            questionInput.focus();
+        });
+        
+        // Permitir enviar la pregunta con la tecla Enter
+        questionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
